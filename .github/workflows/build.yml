@@ -9,10 +9,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: unzip -q gd-inspector.zip
       - uses: geode-sdk/build-geode-mod@main
         with:
-          path: gd-inspector
+          path: .
           target: ${{ matrix.target }}
           combine: true
   package:
