@@ -33,9 +33,23 @@ jobs:
       BRIDGE_KEY: ${{ secrets.BRIDGE_KEY }}
     steps:
       - uses: actions/checkout@v7
-      - run: unzip -q gd-inspector.zip
-      - working-directory: gd-inspector/relay
+      - name: Install relay dependencies
+        run: npm install --no-audit --no-fund
+      - name: Validate relay bundle
+        run: npx wrangler deploy --dry-run
+      - name: Deploy relay to Cloudflare
         run: |
-          npm install --no-audit --no-fund
+          missing=()
+          [ -z "$CLOUDFLARE_API_TOKEN" ] && missing+=(CLOUDFLARE_API_TOKEN)
+          [ -z "$CLOUDFLARE_ACCOUNT_ID" ] && missing+=(CLOUDFLARE_ACCOUNT_ID)
+          [ -z "$BRIDGE_KEY" ] && missing+=(BRIDGE_KEY)
+          if [ ${#missing[@]} -gt 0 ]; then
+            echo "::warning::Skipping Cloudflare deploy; missing repository secrets: ${missing[*]}"
+            exit 0
+          fi
+          if [ ${#BRIDGE_KEY} -lt 16 ]; then
+            echo "::error::BRIDGE_KEY secret must be at least 16 characters."
+            exit 1
+          fi
           npx wrangler deploy
           printf '%s' "$BRIDGE_KEY" | npx wrangler secret put BRIDGE_KEY
