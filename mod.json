@@ -1,0 +1,31 @@
+{
+  "geode": "6.2.0",
+  "gd": {
+    "android": "2.2091",
+    "win": "2.2091"
+  },
+  "id": "samueldianela.mcpdash",
+  "name": "MCPDash",
+  "version": "v0.2.0",
+  "developer": "samueldianela",
+  "description": "Lets AI assistants inspect and edit your level through MCP.",
+  "settings": {
+    "enabled": {
+      "type": "bool",
+      "name": "Allow AI control",
+      "default": false
+    },
+    "relay-url": {
+      "type": "string",
+      "name": "Relay URL",
+      "description": "https://mcpdash-relay.YOURNAME.workers.dev",
+      "default": ""
+    },
+    "key": {
+      "type": "string",
+      "name": "Secret key",
+      "description": "Same as BRIDGE_KEY. 16+ letters and numbers.",
+      "default": ""
+    }
+  }
+}

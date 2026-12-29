@@ -1,0 +1,41 @@
+name: Build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [Android64, Android32]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: unzip -q gd-inspector.zip
+      - uses: geode-sdk/build-geode-mod@main
+        with:
+          path: gd-inspector
+          target: ${{ matrix.target }}
+          combine: true
+  package:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: geode-sdk/build-geode-mod/combine@main
+        id: build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: geode-package
+          path: ${{ steps.build.outputs.build-output }}
+  relay:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      BRIDGE_KEY: ${{ secrets.BRIDGE_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: unzip -q gd-inspector.zip
+      - working-directory: gd-inspector/relay
+        run: |
+          npm install --no-audit --no-fund
+          npx wrangler deploy
+          printf '%s' "$BRIDGE_KEY" | npx wrangler secret put BRIDGE_KEY
