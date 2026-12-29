@@ -1,3 +1,3 @@
 # MCPDash
-AI assistants can read and edit the level open in your editor through an MCP relay.
-Turn on **Allow AI control** in the settings, then keep the editor open.
+Full AI-controlled Geometry Dash level editor via MCP (Model Context Protocol).
+Turn on **Allow AI control** in the settings, enter your Relay URL and Secret key, then open the editor.
